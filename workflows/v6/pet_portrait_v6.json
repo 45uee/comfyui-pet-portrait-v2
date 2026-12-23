@@ -38,11 +38,10 @@
    ],
    "properties": {
     "Node name for S&R": "LoadImage",
-    "cnr_id": "comfy-core",
-    "ver": "0.49.0"
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
-    "photo.jpg",
+    "pet_cat.jpg",
     "image"
    ]
   },
@@ -95,8 +94,7 @@
       "directory": "checkpoints"
      }
     ],
-    "cnr_id": "comfy-core",
-    "ver": "0.49.0"
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "sam3.1_multiplex_fp16.safetensors"
@@ -137,8 +135,7 @@
       "directory": "background_removal"
      }
     ],
-    "cnr_id": "comfy-core",
-    "ver": "0.49.0"
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "birefnet.safetensors"
@@ -179,8 +176,7 @@
       "directory": "text_encoders"
      }
     ],
-    "cnr_id": "comfy-core",
-    "ver": "0.49.0"
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "gemma4_12b_int8_convrot.safetensors",
@@ -223,8 +219,7 @@
       "directory": "diffusion_models"
      }
     ],
-    "cnr_id": "comfy-core",
-    "ver": "0.49.0"
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "flux-2-klein-4b-fp8.safetensors",
@@ -266,8 +261,7 @@
       "directory": "text_encoders"
      }
     ],
-    "cnr_id": "comfy-core",
-    "ver": "0.49.0"
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "qwen_3_4b.safetensors",
@@ -310,8 +304,7 @@
       "directory": "vae"
      }
     ],
-    "cnr_id": "comfy-core",
-    "ver": "0.49.0"
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "flux2-vae.safetensors"
@@ -605,8 +598,7 @@
    "outputs": [],
    "properties": {
     "Node name for S&R": "SaveImage",
-    "cnr_id": "comfy-core",
-    "ver": "0.49.0"
+    "cnr_id": "comfy-core"
    },
    "widgets_values": [
     "pet_portrait"
@@ -637,8 +629,7 @@
    "outputs": [],
    "properties": {
     "Node name for S&R": "PreviewImage",
-    "cnr_id": "comfy-core",
-    "ver": "0.49.0"
+    "cnr_id": "comfy-core"
    },
    "widgets_values": []
   },
@@ -667,8 +658,7 @@
    "outputs": [],
    "properties": {
     "Node name for S&R": "PreviewImage",
-    "cnr_id": "comfy-core",
-    "ver": "0.49.0"
+    "cnr_id": "comfy-core"
    },
    "widgets_values": []
   },
@@ -697,8 +687,7 @@
    "outputs": [],
    "properties": {
     "Node name for S&R": "PreviewAny",
-    "cnr_id": "comfy-core",
-    "ver": "0.49.0"
+    "cnr_id": "comfy-core"
    },
    "widgets_values": []
   },
@@ -727,8 +716,7 @@
    "outputs": [],
    "properties": {
     "Node name for S&R": "PreviewAny",
-    "cnr_id": "comfy-core",
-    "ver": "0.49.0"
+    "cnr_id": "comfy-core"
    },
    "widgets_values": []
   },
@@ -757,8 +745,7 @@
    "outputs": [],
    "properties": {
     "Node name for S&R": "PreviewAny",
-    "cnr_id": "comfy-core",
-    "ver": "0.49.0"
+    "cnr_id": "comfy-core"
    },
    "widgets_values": []
   },
@@ -781,7 +768,7 @@
    "outputs": [],
    "properties": {},
    "widgets_values": [
-    "**ComfyUI 0.49.0 or later is required** (older versions stop with an error: SAM 3 finds too little there).\n\nCustom nodes: https://github.com/45uee/comfyui-pet-portrait-v2 (main branch, with the files petdet_1.pt and petdet_2.pt)\n\nModels:\n- models/checkpoints: https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors\n- models/background_removal: https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors\n- models/text_encoders: https://huggingface.co/Comfy-Org/gemma-4/resolve/main/text_encoders/gemma4_12b_int8_convrot.safetensors\n- models/diffusion_models: https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/main/flux-2-klein-4b-fp8.safetensors\n- models/text_encoders: https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors\n- models/vae: https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors"
+    "ComfyUI 0.46.0 or later.\n\nCustom nodes: https://github.com/45uee/comfyui-pet-portrait-v2 (main branch, with the files petdet_1.pt and petdet_2.pt)\n\nModels:\n- models/checkpoints: https://huggingface.co/Comfy-Org/sam3.1/resolve/main/checkpoints/sam3.1_multiplex_fp16.safetensors\n- models/background_removal: https://huggingface.co/Comfy-Org/BiRefNet/resolve/main/background_removal/birefnet.safetensors\n- models/text_encoders: https://huggingface.co/Comfy-Org/gemma-4/resolve/main/text_encoders/gemma4_12b_int8_convrot.safetensors\n- models/diffusion_models: https://huggingface.co/black-forest-labs/FLUX.2-klein-4b-fp8/resolve/main/flux-2-klein-4b-fp8.safetensors\n- models/text_encoders: https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/text_encoders/qwen_3_4b.safetensors\n- models/vae: https://huggingface.co/Comfy-Org/Flux-2-Klein-4B/resolve/main/split_files/vae/flux2-vae.safetensors"
    ]
   }
  ],

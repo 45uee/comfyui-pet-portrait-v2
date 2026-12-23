@@ -1,7 +1,5 @@
 """Every model of the workflow behind a plain call. They get what ComfyUI's own loader nodes return, so ComfyUI keeps managing the memory."""
 
-import re
-
 import numpy as np
 import torch
 
@@ -11,6 +9,8 @@ import node_helpers
 import nodes
 from comfy_extras import nodes_custom_sampler, nodes_flux
 from comfy_extras.nodes_sam3 import _extract_text_prompts
+
+from . import older
 
 ANIMALS = ["dog", "cat", "rabbit", "guinea pig", "hamster", "horse", "bird", "chinchilla", "ferret", "hedgehog", "animal"]
 SCENE = ANIMALS + [
@@ -76,20 +76,12 @@ def tensor(a):
     return torch.from_numpy(np.asarray(a, dtype=np.float32) / 255)[None]
 
 
-def new_enough():
-    try:
-        from comfyui_version import __version__ as v
-    except ImportError:
-        return
-    if tuple(int(x) for x in re.findall(r"\d+", v)[:2]) < (0, 49):
-        raise RuntimeError(f"Pet Portrait needs ComfyUI 0.49.0 or later: SAM 3 finds too little in older versions. This one is {v}.")
-
-
 class Sam:
     """SAM 3.1: which of these nouns are in the picture, and where."""
 
     def __init__(self, model, clip, nouns=None):
-        new_enough()
+        older.check()
+        older.sam_words(clip)
         self.model = model
         nouns = nouns or SCENE + MORE
         cond = {n: nodes.CLIPTextEncode().encode(clip, n)[0] for n in nouns}
@@ -103,12 +95,13 @@ class Sam:
         mm.load_model_gpu(self.model)
         self.dev, self.dtype = mm.get_torch_device(), self.model.model.get_dtype()
         self.det = self.model.model.diffusion_model.detector
+        self.range = older.sam_picture(self.det)
 
     def __call__(self, rgb, nouns, thr=0.3, batch=8, top=12, feats=False):
         """-> {"noun", "score", "pres" (is the noun there at all), "masks" (288 x 288 logits)}, best first per noun"""
         self._load()
         x = comfy.utils.common_upscale(tensor(rgb).movedim(-1, 1), 1008, 1008, "bilinear", crop="disabled").to(self.dev, self.dtype)
-        fe, pos, _, _ = self.det._get_backbone_features(x)
+        fe, pos, _, _ = self.det._get_backbone_features(self.range(x))
         r = {"noun": [], "score": [], "pres": []}
         masks = []
         if feats:
@@ -143,7 +136,7 @@ class Matte:
         self.model = bg_model
 
     def __call__(self, rgb):
-        a = self.model.encode_image(tensor(rgb), image_size=None)
+        a = older.cut_out(self.model, tensor(rgb))
         return a.reshape(a.shape[-2:]).float().cpu().numpy()
 
 

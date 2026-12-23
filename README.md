@@ -61,4 +61,4 @@ Models:
 
 ## Pet portrait v6
 
-`pet_portrait_v6/`: one to three pets, heads to the front and equally large, 1344 x 1680, styles `oil_gouache`, `watercolor`, `impasto`. Needs ComfyUI 0.49 or later. Workflows and an example client for RunComfy Serverless are in `workflows/v6/`: node 1 `image`, node 12 `style`; results in node 20 (picture), 23 (ok), 24 (report).
+`pet_portrait_v6/`: one to three pets, heads to the front and equally large, 1344 x 1680, styles `oil_gouache`, `watercolor`, `impasto`. Needs ComfyUI 0.46 or later. Workflows and an example client for RunComfy Serverless are in `workflows/v6/`: node 1 `image`, node 12 `style`; results in node 20 (picture), 23 (ok), 24 (report).

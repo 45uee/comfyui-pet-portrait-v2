@@ -5,7 +5,7 @@ from .pet_feature_inpaint import NODE_CLASS_MAPPINGS as _FEATURE, NODE_DISPLAY_N
 
 NODE_CLASS_MAPPINGS = {**_LAYOUT, **_FEATURE}
 NODE_DISPLAY_NAME_MAPPINGS = {**_LAYOUT_NAMES, **_FEATURE_NAMES}
-try:  # needs ComfyUI 0.49 or later; the nodes above also run on older versions
+try:  # needs ComfyUI 0.46 or later; the nodes above also run on older versions
     from .pet_portrait_v6 import NODE_CLASS_MAPPINGS as _V6, NODE_DISPLAY_NAME_MAPPINGS as _V6_NAMES
 
     NODE_CLASS_MAPPINGS.update(_V6)
