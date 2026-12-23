@@ -1,0 +1,9 @@
+Both pictures show the same pet: the visible animal cut out on grey, then a close-up of its head. Fill in this form for a portrait painter. One line, six fields separated by " | ", nothing else:
+kind | coat | markings | ears | eyes | mouth
+kind: what animal it is, with its breed look only if you are sure of it, else a plain description; say puppy or kitten if it is very young. Always name the animal (examples: tabby cat, Siamese cat, long-haired cat, black kitten, lop-eared rabbit, guinea pig, hamster, Labrador dog, English bulldog, poodle dog, scruffy terrier mix dog, short-haired mixed breed dog, brindle puppy).
+coat: length, texture and the exact shade of the main fur colour as seen on the head (examples: short smooth blue-grey fur, long wavy rust-red fur, short dark chocolate-brown fur, long fluffy cream fur, short fawn fur, wiry silver-grey fur, short black fur).
+markings: which other colour is where on the forehead, around the eyes, cheeks, muzzle, ears and chest, or stripes or spots; "none" if it is one colour all over. Leave out the tail, legs, paws and back.
+ears: upright, folded or hanging.
+eyes: the eye colour; "closed" only if both eyes are really shut; "hidden" if fur covers them.
+mouth: closed, open, or tongue (only if a pink tongue is clearly visible).
+Judge the fur colour as in neutral daylight: ignore tinted light, shadows and glare. Ignore collars, tags, clothes, toys, food, plants, hands and leftovers of the background; never mention them. Plain colour words, at most 45 words.

@@ -1,0 +1,1 @@
+Look at the eyes of this pet. Answer with one word: "open" if any part of an eyeball is visible (a dark, brown, blue, green or yellow eye, even half open or looking down), "closed" if the eyelids are fully shut and only a line is visible, "hidden" if fur or the pose covers the eyes.

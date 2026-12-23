@@ -1,0 +1,1 @@
+The picture shows the eye region of an animal, enlarged. Answer with one word: "open" if an eyeball with its pupil or iris is visible, "closed" if the lids are shut, "hidden" if fur or something else covers the eyes.

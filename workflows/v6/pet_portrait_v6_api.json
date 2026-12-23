@@ -1,0 +1,231 @@
+{
+ "1": {
+  "class_type": "LoadImage",
+  "inputs": {
+   "image": "photo.jpg"
+  },
+  "_meta": {
+   "title": "Photo of the pet(s)"
+  }
+ },
+ "2": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "sam3.1_multiplex_fp16.safetensors"
+  },
+  "_meta": {
+   "title": "SAM 3.1: finds pets, heads, collars"
+  }
+ },
+ "3": {
+  "class_type": "LoadBackgroundRemovalModel",
+  "inputs": {
+   "bg_removal_name": "birefnet.safetensors"
+  },
+  "_meta": {
+   "title": "BiRefNet: cuts out"
+  }
+ },
+ "4": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "gemma4_12b_int8_convrot.safetensors",
+   "type": "stable_diffusion",
+   "device": "default"
+  },
+  "_meta": {
+   "title": "Gemma 4 12B: describes and compares"
+  }
+ },
+ "5": {
+  "class_type": "UNETLoader",
+  "inputs": {
+   "unet_name": "flux-2-klein-4b-fp8.safetensors",
+   "weight_dtype": "default"
+  },
+  "_meta": {
+   "title": "FLUX.2 klein 4B: paints"
+  }
+ },
+ "6": {
+  "class_type": "CLIPLoader",
+  "inputs": {
+   "clip_name": "qwen_3_4b.safetensors",
+   "type": "flux2",
+   "device": "default"
+  },
+  "_meta": {
+   "title": "Text encoder of FLUX.2 klein"
+  }
+ },
+ "7": {
+  "class_type": "VAELoader",
+  "inputs": {
+   "vae_name": "flux2-vae.safetensors"
+  },
+  "_meta": {
+   "title": "VAE of FLUX.2"
+  }
+ },
+ "10": {
+  "class_type": "PetPortraitScene",
+  "inputs": {
+   "background": "auto",
+   "image": [
+    "1",
+    0
+   ],
+   "sam_model": [
+    "2",
+    0
+   ],
+   "sam_clip": [
+    "2",
+    1
+   ],
+   "bg_model": [
+    "3",
+    0
+   ],
+   "mask": [
+    "1",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "1 Find the pets"
+  }
+ },
+ "11": {
+  "class_type": "PetPortraitWords",
+  "inputs": {
+   "own_words": "",
+   "scene": [
+    "10",
+    0
+   ],
+   "reader": [
+    "4",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "2 Describe them"
+  }
+ },
+ "12": {
+  "class_type": "PetPortraitPaint",
+  "inputs": {
+   "seed": 1,
+   "tries": 4,
+   "steps": 4,
+   "scene": [
+    "11",
+    0
+   ],
+   "model": [
+    "5",
+    0
+   ],
+   "clip": [
+    "6",
+    0
+   ],
+   "vae": [
+    "7",
+    0
+   ],
+   "style": "oil_gouache",
+   "pose": "front"
+  },
+  "_meta": {
+   "title": "3 Paint, check, repaint if wrong"
+  }
+ },
+ "13": {
+  "class_type": "PetPortraitFinish",
+  "inputs": {
+   "brushwork": true,
+   "scene": [
+    "12",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "4 Put together"
+  }
+ },
+ "20": {
+  "class_type": "SaveImage",
+  "inputs": {
+   "filename_prefix": "pet_portrait",
+   "images": [
+    "13",
+    0
+   ]
+  },
+  "_meta": {
+   "title": "Portrait 1344 x 1680"
+  }
+ },
+ "21": {
+  "class_type": "PreviewImage",
+  "inputs": {
+   "images": [
+    "11",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "What the painter sees"
+  }
+ },
+ "25": {
+  "class_type": "PreviewImage",
+  "inputs": {
+   "images": [
+    "10",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "Plan: which pets were found"
+  }
+ },
+ "22": {
+  "class_type": "PreviewAny",
+  "inputs": {
+   "source": [
+    "11",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "Words"
+  }
+ },
+ "23": {
+  "class_type": "PreviewAny",
+  "inputs": {
+   "source": [
+    "13",
+    1
+   ]
+  },
+  "_meta": {
+   "title": "OK? (false: have a look)"
+  }
+ },
+ "24": {
+  "class_type": "PreviewAny",
+  "inputs": {
+   "source": [
+    "13",
+    2
+   ]
+  },
+  "_meta": {
+   "title": "Report"
+  }
+ }
+}

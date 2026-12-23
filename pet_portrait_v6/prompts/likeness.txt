@@ -1,0 +1,1 @@
+The first picture is a photo of a pet, the second one is a painting of the same pet. Compare the heads: ears, eyes, mouth, coat colours, markings. Is there a clear difference that the owner would complain about? Answer only "same" if there is none, else name the biggest difference in at most eight words.
