@@ -379,7 +379,7 @@
    "properties": {
     "Node name for S&R": "PetPortraitScene",
     "aux_id": "45uee/comfyui-pet-portrait-v2",
-    "ver": "552cd815466b2461938dd3ba7b85150be5e1c2db"
+    "ver": "46266f5b6b0e8df37275268964eb3f098234b83c"
    },
    "widgets_values": [
     "auto"
@@ -441,7 +441,7 @@
    "properties": {
     "Node name for S&R": "PetPortraitWords",
     "aux_id": "45uee/comfyui-pet-portrait-v2",
-    "ver": "552cd815466b2461938dd3ba7b85150be5e1c2db"
+    "ver": "46266f5b6b0e8df37275268964eb3f098234b83c"
    },
    "widgets_values": [
     ""
@@ -509,7 +509,7 @@
    "properties": {
     "Node name for S&R": "PetPortraitPaint",
     "aux_id": "45uee/comfyui-pet-portrait-v2",
-    "ver": "552cd815466b2461938dd3ba7b85150be5e1c2db"
+    "ver": "46266f5b6b0e8df37275268964eb3f098234b83c"
    },
    "widgets_values": [
     1,
@@ -571,7 +571,7 @@
    "properties": {
     "Node name for S&R": "PetPortraitFinish",
     "aux_id": "45uee/comfyui-pet-portrait-v2",
-    "ver": "552cd815466b2461938dd3ba7b85150be5e1c2db"
+    "ver": "46266f5b6b0e8df37275268964eb3f098234b83c"
    },
    "widgets_values": [
     true
