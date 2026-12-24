@@ -1006,6 +1006,16 @@ def seen(p, facts):
     return ("an " if re.match(r"[aeiou]", out, re.I) else "a ") + out
 
 
+PATTERN = r"strip|tabby|tortie|tortoise|calico|spot|brindle|merle|point|patch(?:es)? of|mottl|speckl|ticked|roan|silver"
+
+
+def greys(text, dark):
+    """Plain "grey" is painted as a light tabby. dark: Lab lightness of the darker fur of the head -> the phrase with the shade that the photo shows"""
+    if not text or dark is None or dark >= 36 or re.search(PATTERN, text, re.I):
+        return text
+    return re.sub(r"(?<![-\w])(?<!dark )(?<!light )(?<!pale )gr[ea]y(?![-\w])", "solid dark grey", text, flags=re.I)
+
+
 def say(p, drop=()):
     """The phrase for the painter without the parts in `drop`."""
     if not p:

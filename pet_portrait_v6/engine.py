@@ -495,7 +495,7 @@ class Engine:
             if front and animal in ("dog", "cat", "rabbit", "horse"):
                 view = one_word(self.read(ASK["facing"], [close], 4))
         self.tick("check")
-        more = dict(lighter=style["light"], view=view)
+        more = dict(lighter=style["light"], rough=style["rough"], view=view)
         faults, like = words.not_said(check.faults(d["facts"], w, m, info["noise"], eyes, ears, group, d["sam"], **more), d["facts"]), None
         if box and sum(f[1] for f in faults) < REPAINT_AT and not d["facts"].get("hidden"):  # nothing wrong so far: photo and painting side by side
             like = self.read(ASK["likeness"], [head, close], 16)
@@ -529,13 +529,14 @@ class Engine:
         st, front = styles.STYLES[style], pose == POSES[0]
         d, group = sc["words"][i], len(sc["pets"]) > 1
         w, h = (composer.GW, composer.GH) if group else SIZE
+        h = composer.TALL if group and front else h
         parts, animal, weight = d["facts"].get("parts"), d["facts"]["species"], lambda x: sum(f[1] for f in x["faults"])
         text = plain = words.told(d["facts"], d["words"])  # the photo says what the pet looks like, words about its markings only mislead
         named = words.chest_line(parts, group)
         chest = named if d["seen"] < 0.35 else words.photo_line(parts, group)  # colours of the body are only named when the photo hardly shows it
         said = d["facts"].get("said") or []
         if front:
-            text = plain = (d["facts"].get("own") or words.say(parts) or d["words"]).rstrip(" .")
+            text = plain = (d["facts"].get("own") or words.greys(words.say(parts), check.darkness(sc["heads"][i], d["head"])) or d["words"]).rstrip(" .")
             chest = named
         base = (
             CUT_OFF.format("" if animal == "bird" or "ears" in said or not check.partly(d["edge"]) else " with two complete ears")

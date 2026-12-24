@@ -1258,6 +1258,7 @@ def levelled(p, fr, pl, bg, w=W, h=H, bust=False):
     return rgb * show[..., None] + np.asarray(bg, np.float32) * (1 - show[..., None]), al * show, hb, float((z > 0.5).mean()) if z.size else 0.0
 
 
+TALL = 1536  # height of that canvas when the pet is turned to the front: with 1280 the chest was too short, and its lower end became a mirror image
 GW, GH = 800, 1280  # a group's pet is painted alone on a tall canvas: head, neck and a long chest
 
 

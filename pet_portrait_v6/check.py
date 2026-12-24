@@ -159,6 +159,18 @@ def small(pic, n=288):
     return np.stack([np.asarray(Image.fromarray(pic[..., c].astype(np.float32)).resize((n, n), Image.BOX)) for c in range(3)], -1)
 
 
+def darkness(pic, h):
+    """Lab lightness of the fur of a head without its white and pale places, or None. pic: close-up of the photo, h: its head_facts()"""
+    fur = h["hm"] & h["fg"] & ~features(h)
+    if fur.sum() < 600:
+        return None
+    from .finish import _to_lab
+
+    L = _to_lab(small(pic))[..., 0][fur]
+    low = L[L < 60]
+    return float(np.median(low)) if len(low) > 0.15 * len(L) else None
+
+
 def ears(hp, ph):
     """(lightness of the head, lightness of its ears, colour word) or None."""
     e = np.any([m for m, _ in hp["ear"]], 0) if hp["ear"] else None
@@ -576,7 +588,7 @@ def paler(A, B):
 SIDE, ROLL = 0.75, 22.0  # a slight turn or tilt is welcome, more is not a portrait from the front
 
 
-def faults(fa, w, m, noise, qe=None, qr=None, group=False, was=None, ql=None, lighter=17, view=None):
+def faults(fa, w, m, noise, qe=None, qr=None, group=False, was=None, ql=None, lighter=17, view=None, rough=14):
     """fa: facts of the pet (words), w: whole(), m: compare() or None, qe / qr: narrow answers about the painted eyes and ears.
     -> [(name, weight, words for the next try)], heaviest first"""
     o = []
@@ -687,7 +699,7 @@ def faults(fa, w, m, noise, qe=None, qr=None, group=False, was=None, ql=None, li
         )
     if not group and w["bot_w"] > 1.75:
         add("too wide", 3, "Only the head and the chest of one animal.")
-    if noise > 14:
+    if noise > rough:
         add("background", 4)
     if m.get("shift"):
         L = m["shift"][0]
