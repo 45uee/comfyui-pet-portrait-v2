@@ -328,7 +328,7 @@ class Engine:
             fa["blue_tongue"] = (
                 sp == "dog"
                 and bool(
-                    re.search(r"chow|shar|(blue|black)[a-z -]* tongue|tongue[a-z -]* (blue|black)", " ".join((c["form"] or {}).values()).lower())
+                    re.search(r"chow|shar|(blue|black)[a-z -]* tongue|tongue[a-z -]* (blue|black)", " | ".join((c["form"] or {}).values()).lower())
                 )
                 and check.blue_tongue(h, v[1])
             )  # any tongue is blue in blue light
@@ -536,7 +536,9 @@ class Engine:
         chest = named if d["seen"] < 0.35 else words.photo_line(parts, group)  # colours of the body are only named when the photo hardly shows it
         said = d["facts"].get("said") or []
         if front:
-            text = plain = (d["facts"].get("own") or words.greys(words.say(parts), check.darkness(sc["heads"][i], d["head"])) or d["words"]).rstrip(" .")
+            dark = check.darkness(sc["heads"][i], d["head"])
+            told = lambda p: (d["facts"].get("own") or words.greys(words.say(p), dark) or d["words"]).rstrip(" .")
+            text = plain = told(words.of_breed(parts) or parts)
             chest = named
         base = (
             CUT_OFF.format("" if animal == "bird" or "ears" in said or not check.partly(d["edge"]) else " with two complete ears")
@@ -593,6 +595,9 @@ class Engine:
                 lost = ((r["tone"] or {}).get("match") or {}).get("loose") and not d["facts"].get("hidden") and animal in ("dog", "cat")
                 look = None if d["facts"].get("own") else (parts or {}).get("breed2") or (words.breed_hint(parts) if lost else None)
             text = words.seen({**parts, "kind": look}, d["facts"]) if look and t == 0 and not front else plain
+            if front and any(re.search(r"differs.*(breed|snout|muzzle|nose|face|head shape|longer|shorter)", f[0], re.I) for f in r["faults"]):
+                breed = words.of_breed(parts, sure=False)  # the head has another shape than the photo's: one try with the breed as it was read
+                text = told(breed) if breed and not any(x["words"] == told(breed) for x in done) else plain
         while True:  # the try that is taken must have stood beside the photo, too
             calm = min([x["rest"] for x in done if x["rest"]] or [0])
             best = done[min(range(len(done)), key=lambda k: done[k]["score"] + LATE * k + min(1.5, CALM * max(0, (done[k]["rest"] or calm) - calm)))]
@@ -644,14 +649,15 @@ class Engine:
             sc["plan"], sc["rows"] = composer.together([(b[2] - b[0]) / max(1.0, b[3] - b[1]) for b in boxes], sc["frames"], *FINAL, big=big)
         order, plan, hidden = finish.arrange([b["alpha"] for b in best], faces, boxes, sc["plan"], sc["rows"], FINAL)
         feet = [(b["whole"].get("foot") or [None])[0] for b in best]
-        out, stack, todo = finish.assemble([(b["L"][:y], b["k"][:y]) for b, y in zip(best, feet)], boxes, plan, order, sc["bg"], FINAL)
+        front = bool(best[0].get("front"))
+        out, stack, todo = finish.assemble([(b["L"][:y], b["k"][:y]) for b, y in zip(best, feet)], boxes, plan, order, sc["bg"], FINAL, mirror=not front)
         self.tick("finish")
         side = [math.sqrt(max(1.0, (b[2] - b[0]) * (b[3] - b[1]))) * s["scale"] for b, s in zip(boxes, sorted(stack, key=lambda s: s["i"]))]
         note = {"sizes": [round(v / max(side), 2) for v in side], "hidden": [round(v, 3) for v in hidden], "stack": stack, "mended": bool((todo > 0.5).mean() > 0.002)}
         if note["mended"]:
             note["rough"] = out
             out, _ = finish.mend(
-                out, todo, sc["bg"], self.paint, self.matte, sc["colour"], [d["words"].split(" with ")[0] for d in sc["words"]], seed, style=style["mend"]
+                out, todo, sc["bg"], self.paint, self.matte, sc["colour"], [d["words"].split(" with ")[0] for d in sc["words"]], seed, style=style["mend"], off=0.08 if front else 1.0
             )
             self.tick("mend")
         return out, note

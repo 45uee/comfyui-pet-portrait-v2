@@ -1009,6 +1009,19 @@ def seen(p, facts):
 PATTERN = r"strip|tabby|tortie|tortoise|calico|spot|brindle|merle|point|patch(?:es)? of|mottl|speckl|ticked|roan|silver"
 
 
+FACES = r"\bpug\b|poodle|bichon|yorkshire|husky|bull ?dog|\bboxer\b|boston terrier|shih ?tzu|pekingese|chihuahua|dachshund|bull terrier|shar[- ]?pei|chow|siamese|persian|exotic shorthair|sphynx|himalayan"
+
+
+def of_breed(p, sure=True):
+    """The parts with the breed as the kind of animal. Turned to the front, the painter has to invent the shape of the head: the right breed helps (a pug got the long
+    nose of a mongrel without it), a wrong one does harm. sure: only breeds whose face nobody mistakes; else any real breed. None: nothing to add"""
+    b = breed_hint(p)
+    if not b or b.lower() == (p.get("kind") or "").lower() or sure and not re.search(FACES, b, re.I):
+        return None
+    animal = (p.get("kind") or "").split(" ")[-1]
+    return {**p, "kind": b if re.search(r"\b(dog|cat|puppy|kitten)\b", b, re.I) or animal not in ("dog", "cat", "puppy", "kitten") else b + " " + animal}
+
+
 def greys(text, dark):
     """Plain "grey" is painted as a light tabby. dark: Lab lightness of the darker fur of the head -> the phrase with the shade that the photo shows"""
     if not text or dark is None or dark >= 36 or re.search(PATTERN, text, re.I):

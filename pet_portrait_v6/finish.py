@@ -378,6 +378,33 @@ def _mirror(L, al, E, end, bb, sides):
     return out, ok
 
 
+def _plain(fc, L, al, E, end, bb):
+    """Mirrored fur below the last row of a body, without its marks: the strokes of the mirror image on the colours that the last rows have, which run together further down.
+    fc: mirrored colours, L: colour x alpha, E: where, end: last painted row, bb: blending width"""
+    h, w = al.shape
+    q = 6
+    y1 = int(np.clip(end - bb, 12, h - 1))
+    rows = slice(max(0, y1 - int(0.03 * h)), y1)
+    a = al[rows].sum(0)
+    on = a > 0.5 * (rows.stop - rows.start)
+    if on.sum() < 40:
+        return fc
+    line = L[rows].sum(0) / np.maximum(a, 1e-3)[:, None]
+    j = ndi.distance_transform_edt(~on, return_distances=False, return_indices=True)[0]
+    line, low = line[j], np.empty_like(fc[y1:])
+    steps = [0.012 * w * 1.6**k for k in range(6)]  # ever softer copies of the last rows
+    soft = np.stack([ndi.gaussian_filter1d(line, v, axis=0, mode="nearest") for v in steps])
+    t = np.clip((np.arange(h - y1)) / (0.22 * h) * (len(steps) - 1), 0, len(steps) - 1.001)
+    k, f = t.astype(int), (t - t.astype(int))[:, None, None]
+    low = soft[k] * (1 - f) + soft[k + 1] * f
+    m = _down((E > 0.004).astype(np.float32), q)
+    g = lambda v: ndi.gaussian_filter(v, 0.014 * w / q)
+    mean = np.stack([_up(g(_down(fc[..., c], q) * m) / np.maximum(g(m), 1e-3), (w, h)) for c in range(3)], -1)
+    out = fc.copy()
+    out[y1:] = low + (fc - mean)[y1:].clip(-45, 45)
+    return out.clip(0, 255)
+
+
 def _shoulder(al, x, sg, y1, y2, deep, wave):
     """Cuts the corner of a body that touches the side x of its painting from row y1 on: the outline comes in from the side towards y1. deep: how far at most"""
     h, w = al.shape
@@ -394,9 +421,10 @@ def _shoulder(al, x, sg, y1, y2, deep, wave):
     return out
 
 
-def assemble(layers, heads, plan, order, bg, size=(1344, 1680), shadow=0.25):
+def assemble(layers, heads, plan, order, bg, size=(1344, 1680), shadow=0.25, most=1.60, mirror=True):
     """layers [(L, k)] of the single portraits, heads: painted head boxes on them, plan: head boxes on the final picture (its pixels), order back to front.
     -> (picture, report, unfinished): unfinished = soft mask of the places where a body stops at the edge of its own painting and goes on as a rough colour fill.
+    most: how far a short chest is lengthened. mirror: what is still missing below is its own mirror image, colours included (a white patch appears twice), otherwise only the brushstrokes are mirrored
     """
     w, h = size
     C = np.broadcast_to(np.asarray(bg, np.float32), (h, w, 3)).copy()
@@ -414,7 +442,7 @@ def assemble(layers, heads, plan, order, bg, size=(1344, 1680), shadow=0.25):
         hh = s * (a[3] - a[1])
         chin = min(H - 8.0, a[3] - 0.05 * (a[3] - a[1]))
         have, need = (H - chin) * s, h - (oy + chin * s)
-        st = float(np.clip((1.03 * need / max(1.0, have) - 0.125) / 0.875, 1.0, 1.60)) if need > have else 1.0
+        st = float(np.clip((1.03 * need / max(1.0, have) - 0.125) / 0.875, 1.0, most)) if need > have else 1.0
         al = 1 - k
         L2, al = _place(L, s, ox, oy, size, chin, st), _place(al, s, ox, oy, size, chin, st).clip(0, 1)
         end = oy + chin * s + have * (0.875 * st + 0.125)
@@ -471,6 +499,8 @@ def assemble(layers, heads, plan, order, bg, size=(1344, 1680), shadow=0.25):
             j = ndi.distance_transform_edt(~src, return_distances=False, return_indices=True)
             base = np.stack([_up(ndi.gaussian_filter(col[j[0], j[1], c], 5), size) for c in range(3)], -1)
             fc, ok = _mirror(L2, al, so, end, bb, cuts)
+            if not mirror and end < h - 2:
+                fc = _plain(fc, L2, al, so, end, bb)
             fc = fc * ok[..., None] + base * (1 - ok[..., None])
             L2 = L2 * (1 - so[..., None]) + fc * so[..., None]
             al = al * (1 - so) + so
@@ -487,7 +517,8 @@ def assemble(layers, heads, plan, order, bg, size=(1344, 1680), shadow=0.25):
     return C.clip(0, 255), rep, _up(ndi.gaussian_filter(todo, 1.0), size)
 
 
-def mend(C, M, bg, paint, matte, colour, kinds, seed=1, size=(896, 1120), style="gouache painting"):
+def mend(C, M, bg, paint, matte, colour, kinds, seed=1, size=(896, 1120), style="gouache painting", off=0.2):
+    
     """Finish the unfinished places of an assembled group: the painter fills only the mask and sees everything else."""
     h, w = M.shape
     sm = np.asarray(Image.fromarray(C.round().astype(np.uint8)).resize(size, Image.LANCZOS), np.float32)
@@ -508,8 +539,14 @@ def mend(C, M, bg, paint, matte, colour, kinds, seed=1, size=(896, 1120), style=
     z = 8
     lj, lc = [_to_lab(np.stack([ndi.gaussian_filter(_down(v[..., c], z), 3) for c in range(3)], -1)) for v in (J, C)]
     in_ = _down(M, z) > 0.5
-    if in_.any() and (np.sqrt(((lj - lc) ** 2).sum(-1))[in_] > 20).mean() > 0.2:
+    places, n = ndi.label(in_)
+    far = np.sqrt(((lj - lc) ** 2).sum(-1)) > 20
+    bad = [q for q in range(1, n + 1) if far[places == q].mean() > off]
+    if in_.any() and far[in_].mean() > 0.2 or len(bad) == n:
         return C, I  # background or another colour came where fur was wanted: the rough fur is better
+    if bad:
+        own = ndi.distance_transform_edt(~in_, return_distances=False, return_indices=True)
+        t = t * (_up((~np.isin(places[own[0], own[1]], bad)).astype(np.float32), (w, h)) > 0.5)[..., None]
     return (J * t + C * (1 - t)).clip(0, 255), I
 
 
